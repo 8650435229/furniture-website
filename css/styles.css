@@ -103,6 +103,20 @@ body {
 .primary-header {
   background: #131921;
   min-height: 100px;
+  position: relative; /* new line added */
+}
+/* ADDED THIS BLOCK DIRECTLY BELOW .primary-header */
+.primary-header::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease;
+  z-index: 999;
 }
 .primary-nav {
   display: grid;
@@ -149,15 +163,27 @@ body {
   border-radius: 2px;
 }
 
-.hamburger-button.is-active .bar:nth-child(1) {
+/* Ensure the bars transform when the parent header has the open state
+ new added */
+[data-js="header"][data-menu-state="open"] .hamburger-button .bar:nth-child(1) {
   transform: translateY(6.5px) rotate(45deg);
 }
-.hamburger-button.is-active .bar:nth-child(2) {
+
+[data-js="header"][data-menu-state="open"] .hamburger-button .bar:nth-child(2) {
   opacity: 0;
 }
-.hamburger-button.is-active .bar:nth-child(3) {
+
+[data-js="header"][data-menu-state="open"] .hamburger-button .bar:nth-child(3) {
   transform: translateY(-6.5px) rotate(-45deg);
 }
+
+/* Ensure the background blur triggers */
+[data-js="header"][data-menu-state="open"]::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+
 /* When the mobile drawer menu is open, fix the hamburger button and shift it to the right edge of the drawer */
 .primary-header.menu-open .hamburger-button {
   position: fixed;
@@ -180,12 +206,17 @@ body {
   transition: transform 0.35s ease;
   z-index: 1000;
 }
+/* ADDED THIS BLOCK DIRECTLY BELOW .nav-links */
+[data-menu-state="open"]::after {
+  opacity: 1;
+  visibility: visible;
+}
 .primary-header.menu-open .nav-links {
   transform: translateX(0);
 }
-.nav-links.is-active {
-  transform: translateX(0);
-}
+
+[data-menu-state="open"] [data-js="nav-links"] { transform: translateX(0);}
+
 /* -- Drawer header (slides with menu) -- */
 .drawer-header {
   background: #232f3e;
@@ -208,12 +239,46 @@ body {
 .drawer-header .drawer-signin .arrow-icon {
   display: none;
 }
+/* 
+   Styles the wrapper <div> that JavaScript created (.browse-brand).
+   This container holds the "Browse" label and the cloned logo,
+   and fixes them at the bottom-left corner of the drawer. 
+*/
+.browse-brand {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+/* 
+   Styles the small <span> label ("Browse") that JavaScript created.
+   Makes it slightly smaller and lighter than the logo text. 
+*/
+.browse-label {
+  font-size: 20px;
+  opacity: 0.85;
+  color: #ffffff;
+}
+/* 
+  Styles the cloned navigation logo inside the drawer (.drawer-logo)
+  which JavaScript added via cloneNode + classList.add.
+  Controls its size, weight, color, and removes underline. 
+*/
+.drawer-logo {
+  font-size: 28px;
+  line-height: 28px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
 
 
 .nav-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 15px 20px;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -255,6 +320,17 @@ body {
   min-width: 16px;
   text-align: center;
 }
+/* Quick pulse effect for the badge */
+.pulse-animation {
+  animation: badge-pulse 0.3s ease-out;
+}
+
+@keyframes badge-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
 /* Nav Search bar row */
 .nav-search {
   grid-column: 1 / -1;
@@ -425,6 +501,148 @@ body {
   display: block;
   opacity: 1;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 
+  ====================================
+      DEAL CAROUSEL – MOBILE FIRST
+  ====================================
+*/
+.deal-carousel {
+  padding: 10px 0;
+  background: #ff0404;
+}
+
+.deal-viewport {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.deal-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.deal-track {
+  display: flex;
+}
+
+.deal-track::before,
+.deal-track::after {
+  content:"";
+  flex: 0 0 16px;   
+}
+
+.deal-card {
+  flex: 0 0 min(301.325px,76.66vw);
+  margin-right: 10px;
+  background: #ddd;
+  border-radius: 16px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.deal-card:last-child {
+  margin-right: 0;
+}
+.poster-media {
+  width: 100%;
+  aspect-ratio: 5 / 8;
+  background: #b0b0b0;
+  overflow: hidden;
+}
+/* Dynamically created by JavaScript */
+.poster-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #fff;
+}
+
+.poster-content {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-line.title { 
+  width: 75%;
+  height: 18px;
+}
+
+.skeleton-line.subtitle {
+  width: 45%;
+  height: 12px;
+}
+
+.skeleton-line {
+  border-radius: 4px;
+}
+/* Dynamically assigned by JavaScript after API data loads */
+.product-title,
+.product-price {
+  font-size: 20px;
+  color: black;
+  background: #fff;
+  padding: 2px 4px;
+}
+
+.product-price {
+  width: fit-content;
+}
+
+
+
+@keyframes shimmer {
+  0% { background-position: -150% 0; }
+  100% { background-position: 150% 0; }
+}
+
+.skeleton-loading .poster-media,
+.skeleton-loading .skeleton-line {
+  background-size: 300% 100%;
+  animation: shimmer 1.2s infinite ease-in-out;
+  background-image: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
+}
+
+.skeleton-loading .skeleton-line {
+  background-color: #c8c8c8;
+}
+
+
+
+
+
+
 
 /*
 ********************
@@ -905,7 +1123,28 @@ body {
     flex-direction: row;
     gap: 2rem;
   }
-
+/* 
+  ================================
+   DEAL CAROUSEL – MOBILE FIRST
+   ===============================
+*/
+.deal-carousel {
+  height: 320px;
+}
+/* Viewport controls scrolling */
+.deal-viewport {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  height: 300px;
+  min-height: 300px;
+}
+/* Poster image area (Single image, no CLS) */
+.poster-media {
+  aspect-ratio: 2 / 1;
+  background: linear-gradient(135deg, #c94b4b, #4b134f);
+}
 /*
 ********************
     HEADER HERO

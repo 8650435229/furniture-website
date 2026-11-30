@@ -20,19 +20,19 @@
        Hamburger Menu, Logo, Sign-in & Cart
     ===================================================================
   -->
-<header class="primary-header">
+<header class="primary-header" data-js="header" data-menu-state="closed">
   <nav class="primary-nav">
     <div class="nav-left">
-      <button class="hamburger-button">
+      <button class="hamburger-button" data-js="hamburger" aria-label="Toggle menu">
         <span class="bar"></span>
         <span class="bar"></span>
         <span class="bar"></span>
       </button>
-      <!-- MAIN NAV LINKS -->
-      <div class="nav-links">
-        <!-- Drawer header (slides with menu) -->
-        <div class="drawer-header"></div>
-
+      <!-- MAIN NAV LINKS WRAPPER (contains drawer header + primary nav list) -->
+      <div class="nav-links" data-js="nav-links">
+        <!-- DRAWER HEADER – used for mobile slide-in menu (JS injects sign-in etc.) -->
+        <div class="drawer-header" data-js="drawer-header"></div>
+        <!-- PRIMARY NAVIGATION LIST -->
         <ul class="nav-list" role="navigation" aria-label="primary navigation">
           <li><a href="/" class="nav-link">Home</a></li>
           <li><a href="/products" class="nav-link">Products</a></li>
@@ -41,11 +41,11 @@
           <li><a href="/contact" class="nav-link">Contact</a></li>
         </ul>
       </div>
-      <a href="/" class="nav-logo" aria-label="Home-page">abdulWajid</a>
+      <a href="/" class="nav-logo" data-js="nav-logo" aria-label="Home-page">abdulWajid</a>
     </div>
 
     <div class="nav-right">
-      <a href="/signin" class="signin-link">
+      <a href="/signin" class="signin-link" data-js="signin-link">
         <span class="signin-text">Sign in</span>
 
         <svg class="arrow-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -58,7 +58,7 @@
         </svg>
       </a>
       
-      <a href="/cart" class="cart-link" aria-label="View cart">
+      <a href="/cart" class="cart-link" data-js="cart-btn" aria-label="View cart">
         <!-- Cart icon -->
         <svg
             class="cart-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -66,15 +66,15 @@
             <circle cx="17" cy="19" r="1.5" />
         </svg>
         <!-- Cart count -->
-         <span class="cart-count" aria-live="polite">0</span>
+         <span class="cart-count" data-js="cart-badge" aria-live="polite">0</span>
         </a>
     </div>
     <!-- Nav Search bar row -->
      <div class="nav-search">
       <form class="search-form" role="search" aria-label="site search">
-        <input type="search" class="search-input" placeholder="Search abdulWajid.in" aria-label="Search products" />
+        <input type="search" class="search-input" data-js="search-input" placeholder="Search abdulWajid.in" aria-label="Search products" />
         <!-- Clear-icon using SVG -->
-         <button type="button" class="clear-btn" aria-label="clear search" hidden>
+         <button type="button" class="clear-btn" data-js="clear-btn" aria-label="clear search" hidden>
           <svg class="clear-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
               <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -130,6 +130,62 @@
   </button>
 </section>
 
+<!-- 
+    ================================================================================================
+     DEAL CAROUSEL
+    ----------------------------------------------------------
+     DEAL CAROUSEL COMPONENT
+     Initial State: Displays 4 hard-coded skeleton loaders to prevent layout shift.
+     Dynamic State: These placeholders will be replaced by 12 real cards via JavaScript injection.
+    ================================================================================================
+-->
+<section class="deal-carousel" data-js="carousel" data-state="playing" aria-label="Continue shopping deals">
+  <div class="deal-viewport" data-js="viewport">
+    <div class="deal-track" data-js="track" role="list">
+
+      <!-- Skeleton Card 1 -->
+      <article class="deal-card poster-card skeleton-loading" role="listitem" aria-busy="true">
+        <div class="poster-media"></div>
+        <div class="poster-content">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line subtitle"></div>
+        </div>
+      </article>
+
+      <!-- Skeleton Card 2 -->
+      <article class="deal-card poster-card skeleton-loading" role="listitem" aria-busy="true">
+        <div class="poster-media"></div>
+        <div class="poster-content">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line subtitle"></div>
+        </div>
+      </article>
+
+      <!-- Skeleton Card 3 -->
+      <article class="deal-card poster-card skeleton-loading" role="listitem" aria-busy="true">
+        <div class="poster-media"></div>
+        <div class="poster-content">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line subtitle"></div>
+        </div>
+      </article>
+
+      <!-- Skeleton Card 4 -->
+      <article class="deal-card poster-card skeleton-loading" role="listitem" aria-busy="true">
+        <div class="poster-media"></div>
+        <div class="poster-content">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line subtitle"></div>
+        </div>
+      </article>
+
+      <!-- Sentinel (for lazy injection later) -->
+      <div class="carousel-sentinel" data-js="sentinel" aria-hidden="true"></div>
+
+    </div>
+  </div>
+</section>
+
     <!--
     =====================
         HEADER HERO
@@ -139,7 +195,7 @@
       <div class="hero-content">
         <h1>Discover the Latest Trends</h1>
         <p>Shop the best products, handpicked just for you.</p>
-        <a href="#product" class="btn-primary">Shop Now</a>
+        <a href="#product" class="btn-primary" data-js="shop-now">Shop Now</a>
       </div>
     </header>
      <!--
@@ -147,7 +203,7 @@
       SECTION PRODUCTS
     =====================
     -->
-     <section class="product" id="product">
+     <section id="product" data-js="product-section">
       <h2>Featured Products</h2>
       <div class="product-grid">
         <div class="product-card">
@@ -298,7 +354,7 @@
                </div>
                <!-- Slide 2 -->
                 <div class="testimonial-card">
-                  <img src="images/user2.jpg" class="customer-photo" alt="cutomer 2">
+                  <img src="images/abdulWajid.jpg" class="customer-photo" alt="cutomer 2">
                   <p class="review">&ldquo;Fast delivery and the packaging was excellent. Highly recommended!&rdquo;</p>
                   <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
                   <h4 class="customer-name">- Mohd Azeem</h4>
@@ -327,6 +383,6 @@
              </div>
         </section>
      <!-- Main JavaScript File -->
-  <script src="js/main.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
