@@ -1,5 +1,140 @@
 document.addEventListener("DOMContentLoaded", () => {
 
+/* ================================
+   CONFIGURATION
+================================ */
+
+const DESKTOP_BREAKPOINT = 768;
+
+
+/* ================================
+   DOM ELEMENTS
+================================ */
+
+const header = document.querySelector('[data-js="header"]');
+const hamburgerButton = document.querySelector('[data-js="hamburger"]');
+const navLinks = document.querySelector('[data-js="nav-links"]');
+
+
+/* ================================
+   VALIDATION
+================================ */
+
+if (!header || !hamburgerButton || !navLinks) {
+  console.warn("Navigation elements not found.");
+  return;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ================================
+   FUNCTIONS
+================================ */
+
+// Open the mobile navigation drawer
+function openMenu() {
+  header.dataset.menuState = "open";
+  header.classList.add("menu-open");
+
+  hamburgerButton.classList.add("has-focus");
+  hamburgerButton.setAttribute("aria-expanded", "true");
+  hamburgerButton.setAttribute("aria-label", "Close navigation menu");
+}
+
+
+// Close the mobile navigation drawer
+function closeMenu() {
+  header.dataset.menuState = "closed";
+  header.classList.remove("menu-open");
+
+  hamburgerButton.classList.remove("has-focus");
+  hamburgerButton.setAttribute("aria-expanded", "false");
+  hamburgerButton.setAttribute("aria-label", "Open navigation menu");
+}
+
+
+// Toggle the drawer
+function toggleMenu() {
+  const isOpen = header.dataset.menuState === "open";
+
+  if (isOpen) {
+    closeMenu();
+  } else {
+    openMenu();
+  }
+}
+
+
+/* ================================
+   EVENT LISTENERS
+================================ */
+
+hamburgerButton.addEventListener("click", toggleMenu);
+
+
+// Close when clicking outside the drawer
+document.addEventListener("click", (event) => {
+  const clickedInsideDrawer = navLinks.contains(event.target);
+  const clickedHamburger = hamburgerButton.contains(event.target);
+
+  if (
+    header.dataset.menuState === "open" &&
+    !clickedInsideDrawer &&
+    !clickedHamburger
+  ) {
+    closeMenu();
+  }
+});
+
+
+// Close when clicking a navigation link
+navLinks.addEventListener("click", (event) => {
+  if (event.target.closest("a")) {
+    closeMenu();
+  }
+});
+
+
+// Close when pressing Escape
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    header.dataset.menuState === "open"
+  ) {
+    closeMenu();
+    hamburgerButton.focus();
+  }
+});
+
+
+// Close drawer when switching to desktop
+window.addEventListener("resize", () => {
+  if (window.innerWidth >= DESKTOP_BREAKPOINT) {
+    closeMenu();
+  }
+});
+
+
+
+
+
+
+
+
     /* =========================================================
        CAROUSEL CONFIGURATION
     ========================================================= */
@@ -39,9 +174,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 /*
-====================================
- LOAD PRODUCTS FROM PUBLIC API
-====================================
+===================================================
+    LOAD PRODUCTS FROM PUBLIC API FOR CAROUSEL
+===================================================
 */
 async function loadProducts() {
     try {
