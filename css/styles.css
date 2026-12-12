@@ -33,23 +33,6 @@ body {
 }
 
 /*
-==========================================================================
-   SHARED UTILITIES
-==========================================================================
-*/
-.category-list,
-.deal-viewport {
-  scrollbar-width: none; /* Firefox */
-}
-
-.category-list::-webkit-scrollbar,
-.deal-viewport::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
-}
-
-
-
-/*
   ===========================================================================
    .menu-open is added dynamically by JavaScript
    to prevent body from scrolling when menu is open.
@@ -262,7 +245,7 @@ body.menu-open {
 
 /*
 ==========================================================================
-   SHOPPING CART & ITEM BADGE
+                        SHOPPING CART & ITEM BADGE
 ==========================================================================
 */
 .cart-link {
@@ -447,12 +430,18 @@ body.menu-open {
 
 /* 
 =============================================================
-      DEAL CAROUSEL – MOBILE FIRST
+                DEAL CAROUSEL – MOBILE FIRST
 =============================================================
 */
 .deal-carousel {
   padding: 10px 0;
   background: #ff0404;
+}
+
+.deal-viewport {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
 .deal-viewport::-webkit-scrollbar {
