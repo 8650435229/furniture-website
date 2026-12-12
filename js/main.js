@@ -1,470 +1,280 @@
 document.addEventListener("DOMContentLoaded", () => {
-
-/* ================================
-   CONFIGURATION
-================================ */
-
-const DESKTOP_BREAKPOINT = 768;
-
-
-/* ================================
-   DOM ELEMENTS
-================================ */
-
-const header = document.querySelector('[data-js="header"]');
-const hamburgerButton = document.querySelector('[data-js="hamburger"]');
-const navLinks = document.querySelector('[data-js="nav-links"]');
-
-
-/* ================================
-   VALIDATION
-================================ */
-
-if (!header || !hamburgerButton || !navLinks) {
-  console.warn("Navigation elements not found.");
-  return;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* ================================
-   FUNCTIONS
-================================ */
-
-// Open the mobile navigation drawer
-function openMenu() {
-  header.dataset.menuState = "open";
-  header.classList.add("menu-open");
-
-  hamburgerButton.classList.add("has-focus");
-  hamburgerButton.setAttribute("aria-expanded", "true");
-  hamburgerButton.setAttribute("aria-label", "Close navigation menu");
-}
-
-
-// Close the mobile navigation drawer
-function closeMenu() {
-  header.dataset.menuState = "closed";
-  header.classList.remove("menu-open");
-
-  hamburgerButton.classList.remove("has-focus");
-  hamburgerButton.setAttribute("aria-expanded", "false");
-  hamburgerButton.setAttribute("aria-label", "Open navigation menu");
-}
-
-
-// Toggle the drawer
-function toggleMenu() {
-  const isOpen = header.dataset.menuState === "open";
-
-  if (isOpen) {
-    closeMenu();
-  } else {
-    openMenu();
-  }
-}
-
-
-/* ================================
-   EVENT LISTENERS
-================================ */
-
-hamburgerButton.addEventListener("click", toggleMenu);
-
-
-// Close when clicking outside the drawer
-document.addEventListener("click", (event) => {
-  const clickedInsideDrawer = navLinks.contains(event.target);
-  const clickedHamburger = hamburgerButton.contains(event.target);
-
-  if (
-    header.dataset.menuState === "open" &&
-    !clickedInsideDrawer &&
-    !clickedHamburger
-  ) {
-    closeMenu();
-  }
+  initNavigation();
+  initCarousel();
+  initTestimonials();
 });
-
-
-// Close when clicking a navigation link
-navLinks.addEventListener("click", (event) => {
-  if (event.target.closest("a")) {
-    closeMenu();
-  }
-});
-
-
-// Close when pressing Escape
-document.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Escape" &&
-    header.dataset.menuState === "open"
-  ) {
-    closeMenu();
-    hamburgerButton.focus();
-  }
-});
-
-
-// Close drawer when switching to desktop
-window.addEventListener("resize", () => {
-  if (window.innerWidth >= DESKTOP_BREAKPOINT) {
-    closeMenu();
-  }
-});
-
-
-
-
-
-
-
-
-    /* =========================================================
-       CAROUSEL CONFIGURATION
-    ========================================================= */
-
-    const AUTO_PLAY_SPEED = 3000;
-    const SCROLL_BEHAVIOR = "smooth";
-    const API_URL = "https://dummyjson.com/products?limit=4";
-
-
-    /* =========================================================
-       GET CAROUSEL ELEMENTS
-    ========================================================= */
-
-    const carousel = document.querySelector('[data-js="carousel"]');
-    const viewport = carousel?.querySelector('[data-js="viewport"]');
-    const track = carousel?.querySelector('[data-js="track"]');
-
-    if (!carousel || !viewport || !track) {
-        console.warn("Carousel elements not found.");
-        return;
-    }
-
-
-    /* 
-    =========================================================
-       GET CARDS
-    =========================================================
-    */
-
-    const cards = Array.from(
-        track.querySelectorAll(".deal-card")
-    );
-
-    if (cards.length === 0) {
-        console.warn("No carousel cards found.");
-        return;
-    }
 
 /*
-===================================================
-    LOAD PRODUCTS FROM PUBLIC API FOR CAROUSEL
-===================================================
+=========================================================
+   MOBILE NAVIGATION MODULE
+=========================================================
 */
-async function loadProducts() {
+function initNavigation() {
+  const DESKTOP_BREAKPOINT = 768;
+  const header = document.querySelector('[data-js="header"]');
+  const hamburgerButton = document.querySelector('[data-js="hamburger"]');
+  const navLinks = document.querySelector('[data-js="nav-links"]');
+
+  if (!header || !hamburgerButton || !navLinks) {
+    console.warn("Navigation elements not found.");
+    return;
+  }
+
+  const openMenu = () => {
+    header.dataset.menuState = "open";
+    header.classList.add("menu-open");
+    document.body.classList.add("menu-open");
+    hamburgerButton.classList.add("has-focus");
+    hamburgerButton.setAttribute("aria-expanded", "true");
+    hamburgerButton.setAttribute("aria-label", "Close navigation menu");
+  };
+
+  const closeMenu = () => {
+    header.dataset.menuState = "closed";
+    header.classList.remove("menu-open");
+    document.body.classList.remove("menu-open");
+    hamburgerButton.classList.remove("has-focus");
+    hamburgerButton.setAttribute("aria-expanded", "false");
+    hamburgerButton.setAttribute("aria-label", "Open navigation menu");
+  };
+
+  const toggleMenu = () => {
+    const isOpen = header.dataset.menuState === "open";
+    isOpen ? closeMenu() : openMenu();
+  };
+
+  hamburgerButton.addEventListener("click", toggleMenu);
+
+  document.addEventListener("click", (event) => {
+    const clickedInsideDrawer = navLinks.contains(event.target);
+    const clickedHamburger = hamburgerButton.contains(event.target);
+
+    if (header.dataset.menuState === "open" && !clickedInsideDrawer && !clickedHamburger) {
+      closeMenu();
+    }
+  });
+
+  navLinks.addEventListener("click", (event) => {
+    if (event.target.closest("a")) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && header.dataset.menuState === "open") {
+      closeMenu();
+      hamburgerButton.focus();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth >= DESKTOP_BREAKPOINT) {
+      closeMenu();
+    }
+  });
+}
+
+/*
+=========================================================
+   PRODUCT CAROUSEL MODULE
+=========================================================
+*/
+function initCarousel() {
+  const AUTO_PLAY_SPEED = 3000;
+  const SCROLL_BEHAVIOR = "smooth";
+  const API_URL = "https://dummyjson.com/products?limit=4";
+
+  const carousel = document.querySelector('[data-js="carousel"]');
+  const viewport = carousel?.querySelector('[data-js="viewport"]');
+  const track = carousel?.querySelector('[data-js="track"]');
+
+  if (!carousel || !viewport || !track) {
+    console.warn("Carousel elements not found.");
+    return;
+  }
+
+  const cards = Array.from(track.querySelectorAll(".deal-card"));
+  if (cards.length === 0) {
+    console.warn("No carousel cards found.");
+    return;
+  }
+
+  let currentIndex = 0;
+  let autoPlayTimer = null;
+  let isPaused = false;
+  let hasCompletedLoop = false;
+
+  const loadProducts = async () => {
     try {
-        const response = await fetch(API_URL);
-        if (!response.ok) {
-            throw new Error(`HTTP error: ${response.status}`);
-        }
-        const data = await response.json();
-        const products = data.products;
-        cards.forEach((card, index) => {
-            const product = products[index];
+      const response = await fetch(API_URL);
+      if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
 
-            if (!product) {
-                return;
-            }
+      const { products } = await response.json();
 
-            const posterMedia = card.querySelector(".poster-media");
-            const title = card.querySelector(".skeleton-line.title");
-            const subtitle = card.querySelector(".skeleton-line.subtitle");
+      cards.forEach((card, index) => {
+        const product = products[index];
+        if (!product) return;
 
-            if (!posterMedia || !title || !subtitle) {
-                return;
-            }
-
-            /* Create product image */
-
-            const image = document.createElement("img");
-
-            image.src = product.thumbnail;
-            image.alt = product.title;
-            image.loading = "lazy";
-            image.className = "poster-image";
-
-            posterMedia.replaceChildren(image);
-
-            /* Insert product information */
-
-            title.className = "product-title";
-            title.textContent = product.title;
-            
-            subtitle.className = "product-price";
-            subtitle.textContent = `$${product.price}`;
-
-            /* Remove skeleton loading state */
-
-            card.classList.remove("skeleton-loading");
-            card.setAttribute("aria-busy", "false");
-
-        });
-
-    } catch (error) {
-
-        console.error("Failed to load products:", error);
-
-    }
-
-}
+        const posterMedia = card.querySelector(".poster-media");
+        const title = card.querySelector(".skeleton-line.title");
+        const subtitle = card.querySelector(".skeleton-line.subtitle");
         
-    /* =========================================================
-       CAROUSEL STATE
-    ========================================================= */
+        if (!posterMedia || !title || !subtitle) return;
 
-    let currentIndex = 0;
-    let autoPlayTimer = null;
-    let isPaused = false;
+        const image = document.createElement("img");
+        image.src = product.thumbnail;
+        image.alt = product.title;
+        image.loading = "lazy";
+        image.className = "poster-image";
+        posterMedia.replaceChildren(image);
 
+        title.className = "product-title";
+        title.textContent = product.title;
+        subtitle.className = "product-price";
+        subtitle.textContent = `$${product.price}`;
 
-    /* =========================================================
-       GET CARD WIDTH
-    ========================================================= */
+        card.classList.remove("skeleton-loading");
+        card.setAttribute("aria-busy", "false");
+      });
+    } catch (error) {
+      console.error("Failed to load products:", error);
+    }
+  };
 
-    function getCardStep() {
+  const moveToCard = (index) => {
+    const card = cards[index];
+    if (!card) return;
 
-        const card = cards[0];
+    // Scrolls only the horizontal viewport without jumping the page vertically
+    const scrollLeft = card.offsetLeft - (viewport.clientWidth - card.clientWidth) / 2;
+    viewport.scrollTo({
+      left: scrollLeft,
+      behavior: SCROLL_BEHAVIOR
+    });
+  };
 
-        if (!card) {
-            return 0;
-        }
+  const nextCard = () => {
+    if (isPaused || hasCompletedLoop) return;
 
-        const cardStyle = window.getComputedStyle(card);
-
-        const cardWidth = card.offsetWidth;
-
-        const marginRight = parseFloat(
-            cardStyle.marginRight
-        ) || 0;
-
-        const marginLeft = parseFloat(
-            cardStyle.marginLeft
-        ) || 0;
-
-        return cardWidth + marginLeft + marginRight;
+    if (currentIndex >= cards.length - 1) {
+      stopAutoPlay();
+      currentIndex = 0;
+      moveToCard(currentIndex);
+      hasCompletedLoop = true;
+      return;
     }
 
-
-    /* =========================================================
-       MOVE TO CARD
-    ========================================================= */
-
-    function moveToCard(index) {
-
-        const step = getCardStep();
-
-        if (!step) {
-            return;
-        }
-
-        viewport.scrollTo({
-            left: step * index,
-            behavior: SCROLL_BEHAVIOR
-        });
+    currentIndex++;
+    moveToCard(currentIndex);
+  };
+  
+  const stopAutoPlay = () => {
+    if (autoPlayTimer !== null) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
     }
+  };
 
+  const startAutoPlay = () => {
+    if (hasCompletedLoop) return;
+    stopAutoPlay();
+    autoPlayTimer = setInterval(nextCard, AUTO_PLAY_SPEED);
+  };
 
-    /* =========================================================
-       NEXT CARD
-    ========================================================= */
+  carousel.addEventListener("mouseenter", () => {
+    isPaused = true;
+    stopAutoPlay();
+  });
 
-    function nextCard() {
+  carousel.addEventListener("mouseleave", () => {
+    isPaused = false;
+    startAutoPlay();
+  });
 
-        if (isPaused) {
-            return;
-        }
+  carousel.addEventListener("touchstart", () => {
+    isPaused = true;
+    stopAutoPlay();
+  }, { passive: true });
 
-        currentIndex++;
+  carousel.addEventListener("touchend", () => {
+    isPaused = false;
+    startAutoPlay();
+  }, { passive: true });
 
-        /*
-         * When the last card is reached,
-         * smoothly return to the first card.
-         */
+  viewport.addEventListener("scroll", () => {
+    if (isPaused) return;
 
-        if (currentIndex >= cards.length) {
+    const viewportCenter = viewport.getBoundingClientRect().left + viewport.clientLeft + viewport.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
 
-            currentIndex = 0;
+    cards.forEach((card, index) => {
+      const cardCenter = card.getBoundingClientRect().left + card.clientWidth / 2;
+      const distance = Math.abs(viewportCenter - cardCenter);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
 
-            viewport.scrollTo({
-                left: 0,
-                behavior: SCROLL_BEHAVIOR
-            });
+    currentIndex = closestIndex;
+  }, { passive: true });
 
-            return;
-        }
+  window.addEventListener("resize", () => moveToCard(currentIndex));
 
-        moveToCard(currentIndex);
+  loadProducts().then(() => {
+    if (carousel.dataset.state === "playing" && !isPaused) {
+      startAutoPlay();
     }
-
-
-    /* =========================================================
-       START AUTOPLAY
-    ========================================================= */
-
-    function startAutoPlay() {
-
-        stopAutoPlay();
-
-        autoPlayTimer = setInterval(() => {
-            if (currentIndex >= cards.length - 1) {
-                stopAutoPlay();
-                currentIndex = 0;
-                moveToCard(0);
-                return;
-
-            }
-        currentIndex++;
-        moveToCard(currentIndex);
-    }, AUTO_PLAY_SPEED);
+  });
 }
 
+/*
+=========================================================
+   TESTIMONIAL SLIDER MODULE
+=========================================================
+*/
+function initTestimonials() {
+  const slider = document.getElementById("testimonial-slider");
+  const cards = document.querySelectorAll(".testimonial-card");
+  const dots = document.querySelectorAll(".pagination-dots .dot");
 
-    /* =========================================================
-       STOP AUTOPLAY
-    ========================================================= */
+  if (!slider || cards.length === 0 || dots.length === 0) {
+    console.warn("Testimonial slider elements not found.");
+    return;
+  }
 
-    function stopAutoPlay() {
+  const updateActiveDot = () => {
+    const sliderCenter = slider.scrollLeft + slider.offsetWidth / 2;
+    let closestIndex = 0;
+    let minDistance = Infinity;
 
-        if (autoPlayTimer !== null) {
+    cards.forEach((card, index) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const distance = Math.abs(sliderCenter - cardCenter);
 
-            clearInterval(autoPlayTimer);
-
-            autoPlayTimer = null;
-        }
-    }
-
-
-    /* =========================================================
-       PAUSE ON MOUSE HOVER
-    ========================================================= */
-
-    carousel.addEventListener("mouseenter", () => {
-
-        isPaused = true;
-
-        stopAutoPlay();
-
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = index;
+      }
     });
 
-
-    /* =========================================================
-       RESUME AFTER MOUSE LEAVES
-    ========================================================= */
-
-    carousel.addEventListener("mouseleave", () => {
-
-        isPaused = false;
-
-        startAutoPlay();
-
+    dots.forEach((dot, index) => {
+      dot.classList.toggle("active", index === closestIndex);
     });
+  };
 
+  slider.addEventListener("scroll", updateActiveDot, { passive: true });
 
-    /* =========================================================
-       PAUSE WHEN USER TOUCHES CAROUSEL
-    ========================================================= */
-
-    carousel.addEventListener("touchstart", () => {
-
-        isPaused = true;
-
-        stopAutoPlay();
-
-    }, { passive: true });
-
-
-    /* =========================================================
-       RESUME AFTER TOUCH
-    ========================================================= */
-
-    carousel.addEventListener("touchend", () => {
-
-        isPaused = false;
-
-        startAutoPlay();
-
-    }, { passive: true });
-
-
-    /* =========================================================
-       HANDLE MANUAL SCROLL
-    ========================================================= */
-
-    viewport.addEventListener("scroll", () => {
-
-        if (isPaused) {
-            return;
-        }
-
-        const step = getCardStep();
-
-        if (!step) {
-            return;
-        }
-
-        const index = Math.round(
-            viewport.scrollLeft / step
-        );
-
-        if (
-            index >= 0 &&
-            index < cards.length
-        ) {
-            currentIndex = index;
-        }
-
-    }, { passive: true });
-
-
-    /* =========================================================
-       RESET POSITION WHEN WINDOW RESIZES
-    ========================================================= */
-
-    window.addEventListener("resize", () => {
-
-        moveToCard(currentIndex);
-
+  dots.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      const targetCard = cards[index];
+      if (targetCard) {
+        slider.scrollTo({
+          left: targetCard.offsetLeft - (slider.offsetWidth - targetCard.offsetWidth) / 2,
+          behavior: "smooth",
+        });
+      }
     });
-
-
-    /*
-    =========================================================
-       START
-    =========================================================
-    */
-   loadProducts();
-
-    if (carousel.dataset.state === "playing") {
-
-        startAutoPlay();
-
-    }
-
-});
+  });
+}

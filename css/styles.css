@@ -1,131 +1,99 @@
+/*
+==========================================================================
+   Z-INDEX LAYERING SCALE
+   Keep stacking contexts predictable by referencing these tokens.
+==========================================================================
+*/
 :root {
-  /* ---------- Brand Colors ---------- */
-  --brand-primary: #ff9900;     /* Amazon-like orange (CTAs) */
-  --brand-primary-dark: #e08800;
-  --brand-secondary: #232f3e;   /* Dark navy (header) */
-  --brand-accent: #146eb4;      /* Links / highlights */
-
-  /* ---------- Backgrounds ---------- */
-  --bg-body: #eaeded;           /* Page background */
-  --bg-header: #131921;         /* Main navbar */
-  --bg-subheader: #232f3e;      /* Secondary nav */
-  --bg-card: #ffffff;           /* Product cards */
-  --bg-hover: #f7fafa;          /* Hover states */
-
-  /* ---------- Text Colors ---------- */
-  --text-primary: #0f1111;      /* Main text */
-  --text-secondary: #565959;    /* Muted text */
-  --text-inverse: #ffffff;      /* On dark backgrounds */
-  --text-link: #007185;         /* Amazon-like links */
-  --text-link-hover: #c7511f;
-
-  /* ---------- Borders & Dividers ---------- */
-  --border-light: #e7e7e7;
-  --border-medium: #d5d9d9;
-  --border-dark: #a3a3a3;
-
-  /* ---------- Buttons ---------- */
-  --btn-primary-bg: #ffd814;
-  --btn-primary-border: #fcd200;
-  --btn-primary-hover: #f7ca00;
-
-  --btn-secondary-bg: #ffa41c;
-  --btn-secondary-hover: #fa8900;
-
-  /* ---------- Inputs ---------- */
-  --input-bg: #ffffff;
-  --input-border: #888c8c;
-  --input-border-focus: #007185;
-  --input-placeholder: #6f7373;
-
-  /* ---------- Ratings & Status ---------- */
-  --rating-star: #ffa41c;
-  --success: #067d62;
-  --warning: #f0ad4e;
-  --error: #b12704;
-
-  /* ---------- Shadows ---------- */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.08);
-  --shadow-md: 0 2px 6px rgba(0,0,0,.15);
-  --shadow-lg: 0 4px 12px rgba(0,0,0,.2);
-
-  /* ---------- Radius ---------- */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-
-  /* ---------- Spacing ---------- */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-
-  /* ---------- Font Sizes ---------- */
-  --font-xs: 12px;
-  --font-sm: 14px;
-  --font-md: 16px;
-  --font-lg: 18px;
-  --font-xl: 22px;
+  --z-base: 1;          /* Hero text above background overlay */
+  --z-backdrop: 900;    /* Blurred dark overlay behind open drawer */
+  --z-drawer: 1000;     /* Slide-out mobile navigation drawer */
+  --z-hamburger: 1100;  /* Close button floating beside the open drawer */
 }
 
-/* ---------- Reset ---------- */
+/*
+=============================================================================
+     BASE & GLOBAL RESET
+     Normalizes box-sizing, spacing, root typography, and base body styles
+=============================================================================
+*/
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
+
 html {
-  font-size: 16px;
   scroll-behavior: smooth;
 }
+
 body {
   font-family: Arial, sans-serif;
   font-size: 14px;
 }
+
 /*
-   .body-lock is added dynamically by JavaScript
+==========================================================================
+   SHARED UTILITIES
+==========================================================================
+*/
+.category-list,
+.deal-viewport {
+  scrollbar-width: none; /* Firefox */
+}
+
+.category-list::-webkit-scrollbar,
+.deal-viewport::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+
+
+/*
+  ===========================================================================
+   .menu-open is added dynamically by JavaScript
    to prevent body from scrolling when menu is open.
- */
+  ===========================================================================
+*/
 body.menu-open {
   overflow: hidden;
   height: 100vh;
 } 
 
 
-  /*
-    **********************************************************************
+/*
+=============================================================================
        TOP NAVIGATION BAR
        Contains Logo, Navigation Links, Search, Cart & Hamburger Menu
-    **********************************************************************
-  */
-
+=============================================================================
+*/
 .primary-header {
-  background: #131921;
+  background: black;
   min-height: 100px;
   position: relative;
 }
 
+/* --- Backdrop Overlay --- */
 .primary-header::after {
-  content: '';
-  pointer-events: none;
+  content: "";
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0 0 0 / 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.4s ease;
-  z-index: 999;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: var(--z-backdrop);
 }
 
+.primary-header.menu-open::after {
+  opacity: 1;
+  pointer-events: auto;
+}
 .primary-nav {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-  "lrft . right"
-  "search search search";
   row-gap: 0.5rem;
   padding: 0.75rem 1rem;
   align-items: center;
@@ -171,22 +139,16 @@ body.menu-open {
 
 /* Ensure the bars transform when the parent header has the open state
  new added */
-[data-js="header"][data-menu-state="open"] .hamburger-button .bar:nth-child(1) {
+.primary-header.menu-open .hamburger-button .bar:nth-child(1) {
   transform: translateY(6.5px) rotate(45deg);
 }
 
-[data-js="header"][data-menu-state="open"] .hamburger-button .bar:nth-child(2) {
+.primary-header.menu-open .hamburger-button .bar:nth-child(2) {
   opacity: 0;
 }
 
-[data-js="header"][data-menu-state="open"] .hamburger-button .bar:nth-child(3) {
+.primary-header.menu-open .hamburger-button .bar:nth-child(3) {
   transform: translateY(-6.5px) rotate(-45deg);
-}
-
-/* Ensure the background blur triggers */
-[data-js="header"][data-menu-state="open"]::after {
-  opacity: 1;
-  visibility: visible;
 }
 
 
@@ -194,8 +156,8 @@ body.menu-open {
 .primary-header.menu-open .hamburger-button {
   position: fixed;
   top: 5rem;
-  left: calc(75vw - -1rem);
-  z-index: 1100;
+  left: calc(min(75vw, 314.88px) + 1rem);
+  z-index: var(--z-hamburger);
 }
 
 /* MAIN NAV LINKS */
@@ -206,33 +168,25 @@ body.menu-open {
   width: 75vw;
   max-width: 314.88px;
   height: 100vh;
-  background: #ffffff;
-  color: #111111;
+  background: white;
+  color: black;
   transform: translateX(-100%);
   transition: transform 0.35s ease;
-  z-index: 1000;
+  z-index: var(--z-drawer);
 }
-/* ADDED THIS BLOCK DIRECTLY BELOW .nav-links */
-[data-menu-state="open"]::after {
-  opacity: 1;
-  visibility: visible;
-}
+
 .primary-header.menu-open .nav-links {
   transform: translateX(0);
 }
 
-[data-menu-state="open"] [data-js="nav-links"] { transform: translateX(0);}
-
 /* -- Drawer header (slides with menu) -- */
 .drawer-header {
-  background: #232f3e;
-  color: #ffffff;
+  background: black;
+  color: white;
   height: 128px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   position: relative;
 }
+
 .drawer-header .signin-link {
   position: absolute;
   top: 16px;
@@ -242,9 +196,11 @@ body.menu-open {
   gap: 6px;
   color: #fff;
 }
-.drawer-header .drawer-signin .arrow-icon {
+
+.drawer-signin .arrow-icon {
   display: none;
 }
+
 /* 
    Styles the wrapper <div> that JavaScript created (.browse-brand).
    This container holds the "Browse" label and the cloned logo,
@@ -282,8 +238,7 @@ body.menu-open {
 
 .nav-list {
   list-style: none;
-  margin: 0;
-  padding: 50px 20px 0px 50px;
+  padding: 50px 20px 0 50px;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -305,6 +260,11 @@ body.menu-open {
   gap: 0.75rem;
 }
 
+/*
+==========================================================================
+   SHOPPING CART & ITEM BADGE
+==========================================================================
+*/
 .cart-link {
   display: inline-flex;
   align-items: center;
@@ -345,14 +305,16 @@ body.menu-open {
   width: 100%;
 }
 .nav-search:focus-within {
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 10px rgba(0 0 0 / 0.18);
   transform: scale(1.01);
 }
+
 .search-form {
   display: flex;
   width: 100%;
   position: relative;
 }
+
 .search-input {
   flex: 1;
   height: 35px;
@@ -363,10 +325,12 @@ body.menu-open {
   font-size: 16px;
   outline: none;
 }
+
 .search-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
 }
+
 .clear-btn {
   position: absolute;
   top: 50%;
@@ -383,14 +347,12 @@ body.menu-open {
   cursor: pointer;
   touch-action: manipulation;
 }
-.clear-btn:active {
-  color: #111;
-}
 
 /* JS controls this */
 .clear-btn[hidden] {
   display: none;
 }
+
 .clear-icon {
   width: 1.8em;
   height: 1.8em;
@@ -409,6 +371,7 @@ body.menu-open {
   color: #111;
   cursor: pointer;
 }
+
 .search-btn:hover {
   background: #f3a847;
   color: white;
@@ -417,50 +380,26 @@ body.menu-open {
 /* Nav Categories row */
 .nav-categories {
   grid-column: 1 / -1;
-  padding: 0rem 0.75rem;
+  padding: 0 0.75rem;
 }
+
 .shopby-label {
   display: block;
   font-size: 0.7rem;
 }
+
 .category-list {
   display: flex;
   align-items: center;
   gap: 1.25rem;
   list-style: none;
-  margin: 0;
-  padding: 0;
   overflow-x: auto;
-  scrollbar-width: none;
 }
-.category-list::-webkit-scrollbar {
-  display: none;
-}
+
 .category-link {
   font-size: 0.85rem;
   white-space: nowrap;
   line-height: 1.4;
-}
-/*
-  **************************
-     BACKDROP OVERLAY
-  **************************
-*/
-.primary-header::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-  z-index: 900;
-}
-.primary-header.menu-open::after {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 /*
@@ -468,7 +407,7 @@ body.menu-open {
   Delivery location section: shows current delivery pin code and allows users to
   update their location for accurate availability, pricing, and delivery estimates
   ================================================================================= 
- */
+*/
  .delivery-bar {
   background-color: #232f3e;
   color: white;
@@ -497,55 +436,23 @@ body.menu-open {
  .delivery-text {
   line-height: 1.2;
  }
+
  .delivery-text strong {
   font-weight: 600;
  }
  /* Touch feedback (Amazon-like) */
  .delivery-btn:active {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255 255 255 / 0.08);
  }
 
-.nav-backdrop.active {
-  display: block;
-  opacity: 1;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* 
-  ====================================
+=============================================================
       DEAL CAROUSEL – MOBILE FIRST
-  ====================================
+=============================================================
 */
 .deal-carousel {
   padding: 10px 0;
   background: #ff0404;
-}
-
-.deal-viewport {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
 }
 
 .deal-viewport::-webkit-scrollbar {
@@ -570,13 +477,14 @@ body.menu-open {
   scroll-snap-align: center;
   scroll-snap-stop: always;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0 0 0 / 0.08);
   position: relative;
 }
 
 .deal-card:last-child {
   margin-right: 0;
 }
+
 .poster-media {
   width: 100%;
   aspect-ratio: 5 / 8;
@@ -628,8 +536,6 @@ body.menu-open {
   width: fit-content;
 }
 
-
-
 @keyframes shimmer {
   0% { background-position: -150% 0; }
   100% { background-position: 150% 0; }
@@ -639,7 +545,7 @@ body.menu-open {
 .skeleton-loading .skeleton-line {
   background-size: 300% 100%;
   animation: shimmer 1.2s infinite ease-in-out;
-  background-image: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
+  background-image: linear-gradient(115deg, transparent 20%, rgba(255 255 255 / 0.7) 50%, transparent 80%);
 }
 
 .skeleton-loading .skeleton-line {
@@ -653,9 +559,9 @@ body.menu-open {
 
 
 /*
-********************
+===================================================================
     HEADER HERO
-********************
+===================================================================
 */
 .hero {
   display: flex;
@@ -668,24 +574,29 @@ body.menu-open {
   color: white;
   position: relative;
 }
+
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(0 0 0 0.4);
+  background: rgba(0 0 0 / 0.4);
 }
+
 .hero-content {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base);
 }
+
 .hero h1 {
   font-size: 1.8rem;
   margin-bottom: 1rem;
 }
+
 .hero p {
   font-size: 1rem;
   margin-bottom: 1.5rem;
 }
+
 .btn-primary {
   background: black;
   color: white;
@@ -697,48 +608,49 @@ body.menu-open {
   transition: background 0.3s;
   text-decoration: none;
 }
+
 .btn-primary:hover {
   background: #e65b4f;
 }
 
  /*
- *********************
+ ===============================================================
     SECTION PRODUCTS
- *********************
+ ===============================================================
  */
 .product {
   padding: 2rem 1rem;
   text-align: center;
 }
-#product h2 {
-  display: flex;
+
+.product h2 {
   font-size: 1.5rem;
   margin: 2rem 0;
-  justify-content: center;
-  align-items: center;
 }
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.75rem;
   justify-items: center;
 }
+
 .product-card {
   width: 100%;
   max-width: 180px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 16px rgba(0 0 0 / 0.15);
   transition: transform 0.3s, box-shadow 0.3s;
   padding: 0.75rem;
   border-radius: 12px;
   background: #fff;
-
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
+
 .product-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0 0 0 0.20);
+  box-shadow: 0 8px 24px rgba(0 0 0 / 0.20);
 }
 
 .product-image {
@@ -764,6 +676,7 @@ body.menu-open {
 .price {
   margin-bottom: 0.5rem;
 }
+
 .btn-secondary {
   font-size: 0.85rem;
   padding: 0.4rem 1rem;
@@ -774,13 +687,16 @@ body.menu-open {
   cursor: pointer;
   transition: background 0.3s;
 }
+
 .btn-secondary:hover {
   background: #555;
 }
 
-/* ============================
-   TESTIMONIALS / REVIEWS
-=============================== */
+/*
+===========================================================
+                  TESTIMONIALS / REVIEWS
+===========================================================
+*/
 .testimonials {
   padding-top: 4rem;
   padding-bottom: 2rem;
@@ -793,38 +709,34 @@ body.menu-open {
   margin-bottom: 3.5rem;
   color: white;
 }
-.swipe-instruction {
-  display: block;
-  font-size: 0.9rem;
-  margin-top: 1rem;
-  margin-bottom: 2rem;
-  color: white;
-}
 
 .testimonial-slider {
   display: flex;
-  padding-top: 3rem;
-  justify-content: center;
+  gap: 1.5rem;
+  padding: 3rem calc(50% - 125px) 1rem;
+  justify-content: flex-start;
   align-items: flex-start;
-  overflow: hidden;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
   position: relative;
 }
 
-.testimonial-card {
+.testimonial-slider::-webkit-scrollbar {
   display: none;
-  width: 90%;
-  max-width: 250px;
-  margin: auto;
+}
+
+.testimonial-card {
+  flex: 0 0 250px;
+  scroll-snap-align: center;
   padding: 15px;
   border: 1px solid #ccc;
   border-radius: 16px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 18px rgba(0 0 0 / 0.08);
   text-align: center;
   background: #fff;
   position: relative;
-}
-.testimonial-card:first-child {
-    display: block;
 }
 
 .customer-photo {
@@ -836,7 +748,7 @@ body.menu-open {
   height: 80px;
   border-radius: 50%;
   border: 4px solid #fff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 18px rgba(0 0 0 / 0.15);
   object-fit: cover;
 }
 
@@ -858,21 +770,24 @@ body.menu-open {
   font-weight: bold;
   color: #222;
 }
+
 .pagination-dots {
   display: block;
   margin-top: 2rem;
   margin-bottom: 2rem;
 }
+
 .dot {
   display: inline-block;
   height: 10px;
   width: 10px;
   margin: 0 5px;
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255 255 255 / 0.5);
   border-radius: 50%;
-  display: inline-block;
+  cursor: pointer;
   transition: background-color 0.6s ease;
 }
+
 .dot.active {
   background-color: white;
 }
@@ -901,9 +816,9 @@ body.menu-open {
 
 
  /*
- *********************
-  DESKTOP OVERRIDES
- *********************
+ ======================================================================
+                            DESKTOP OVERRIDES
+ ======================================================================
  */
 @media (min-width: 768px) {
   body {
