@@ -637,10 +637,10 @@ body.menu-open {
   justify-content: space-between;
 }
 
-.product-card:hover {
+/*.product-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0 0 0 / 0.20);
-}
+}*/
 
 .product-image {
   width: 100%;
@@ -680,7 +680,42 @@ body.menu-open {
 .btn-secondary:hover {
   background: #555;
 }
+/*
+================================
+   PRODUCT SCROLL REVEAL
+================================
+*/
 
+/* Smooth animation */
+.product-card {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Initial hidden state */
+.product.js-reveal-ready .product-card {
+  opacity: 0;
+  transform: translateY(60px);
+  transition: opacity 0.9s ease, transform 0.9s ease
+}
+
+/* Revealed state */
+.product.js-reveal-ready .product-card.reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Respect visitors who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .product.js-reveal-ready .product-card,
+  .product.js-reveal-ready .product-card.reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
 /*
 ===========================================================
                   TESTIMONIALS / REVIEWS

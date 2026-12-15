@@ -1,7 +1,9 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
   initCarousel();
   initTestimonials();
+  initProductScrollReveal();
 });
 
 /*
@@ -231,7 +233,7 @@ function initCarousel() {
 
 /*
 =========================================================
-   TESTIMONIAL SLIDER MODULE
+               TESTIMONIAL SLIDER MODULE
 =========================================================
 */
 function initTestimonials() {
@@ -277,4 +279,84 @@ function initTestimonials() {
       }
     });
   });
+}
+
+/*
+=========================================================
+   PRODUCT SCROLL REVEAL MODULE
+=========================================================
+*/
+
+function initProductScrollReveal() {
+
+  const productSection = document.querySelector(
+    '[data-js="product-section"]'
+  );
+
+  const productGrid = productSection?.querySelector(".product-grid");
+
+  if (!productSection || !productGrid) {
+    console.warn("Product section or grid not found.");
+    return;
+  }
+
+  const productCards = Array.from(
+    productGrid.querySelectorAll(".product-card")
+  );
+
+  if (productCards.length === 0) {
+    console.warn("No product cards found.");
+    return;
+  }
+
+  if (!("IntersectionObserver" in window)) {
+    productCards.forEach((card) => {
+      card.classList.add("reveal");
+    });
+    return;
+  }
+
+  // Group product cards according to their actual grid row
+  const revealRow = (targetCard) => {
+
+    const targetRow = targetCard.offsetTop;
+
+    const rowCards = productCards.filter((card) => {
+      return card.offsetTop === targetRow;
+    });
+
+    // Reveal every card in the same row
+    rowCards.forEach((card) => {
+      card.classList.add("reveal");
+      revealObserver.unobserve(card);
+    });
+
+  };
+
+  // Observe product cards as visitors scroll
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+
+      entries.forEach((entry) => {
+
+        if (entry.isIntersecting) {
+          revealRow(entry.target);
+        }
+
+      });
+
+    },
+    {
+      threshold: 0.15
+    }
+  );
+
+  // Enable hidden state after observer initialization
+  productSection.classList.add("js-reveal-ready");
+
+  // Start observing all product cards
+  productCards.forEach((card) => {
+    revealObserver.observe(card);
+  });
+
 }
